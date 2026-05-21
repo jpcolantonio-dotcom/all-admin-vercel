@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ALL Admin"/>
+<meta name="theme-color" content="#1A1A1A"/>
+<link rel="manifest" href="manifest.json"/>
+<title>ALL — Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,sans-serif;background:#1A1A1A}
+#screen-login{display:flex;width:100%;height:100vh;background:#1A1A1A;flex-direction:column;overflow:hidden}
+#screen-panel{display:none;width:100%;height:100vh;background:#f5f5f5;flex-direction:column;overflow:hidden}
+.login-hero{background:#1A1A1A;padding:48px 24px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;flex-shrink:0}
+.login-title{font-size:26px;font-weight:700;letter-spacing:-1px;color:#fff}
+.login-sub{font-size:12px;color:rgba(255,255,255,0.4)}
+.login-body{flex:1;background:#fff;border-radius:28px 28px 0 0;padding:28px 20px;overflow-y:auto}
+.field-label{font-size:12px;font-weight:600;color:#1A1A1A;margin-bottom:8px}
+.input{width:100%;padding:14px;font-size:15px;border-radius:12px;border:1.5px solid #eee;background:#fafafa;color:#1A1A1A;margin-bottom:16px;outline:none}
+.btn-main{width:100%;padding:16px;background:#1A1A1A;color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer}
+.btn-naranja{background:#FF4D00 !important}
+.error-msg{color:#E24B4A;font-size:12px;margin-bottom:12px;padding:10px;background:#FFF0F0;border-radius:8px;display:none}
+.topbar{padding:48px 16px 12px;background:#1A1A1A;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.topbar-logo{font-size:20px;font-weight:700;letter-spacing:-1px;color:#fff}
+.topbar-logo span{color:#FF4D00}
+.topbar-sub{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px}
+.topbar-right{margin-left:auto}
+.nav{display:flex;background:#1A1A1A;padding:0 12px 12px;overflow-x:auto;gap:6px;flex-shrink:0}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);white-space:nowrap;flex-shrink:0}
+.nav-btn.active{background:#FF4D00;color:#fff}
+.content{flex:1;padding:14px;overflow-y:auto}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{background:#fff;border-radius:16px;padding:16px;border:1px solid #eee}
+.stat-card.highlight{background:#FF4D00}
+.stat-icon{font-size:24px;margin-bottom:8px}
+.stat-val{font-size:28px;font-weight:700;color:#1A1A1A}
+.stat-label{font-size:11px;color:#888;margin-top:2px}
+.stat-card.highlight .stat-val{color:#fff}
+.stat-card.highlight .stat-label{color:rgba(255,255,255,0.7)}
+.section-title{font-size:11px;font-weight:700;color:#888;letter-spacing:1px;text-transform:uppercase;margin:16px 0 10px}
+.rest-card{background:#fff;border-radius:16px;border:1px solid #eee;margin-bottom:10px;overflow:hidden}
+.rest-head{padding:14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #f5f5f5}
+.rest-emoji{font-size:26px;width:48px;height:48px;border-radius:12px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rest-info{flex:1}
+.rest-nombre{font-size:15px;font-weight:600;color:#1A1A1A}
+.rest-cat{font-size:11px;color:#888;margin-top:2px}
+.rest-badge{font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px}
+.rest-badge.abierto{background:#E8F5E9;color:#2D6A2D}
+.rest-badge.cerrado{background:#f5f5f5;color:#aaa}
+.rest-stats{display:grid;grid-template-columns:1fr 1fr 1fr;padding:10px 14px;gap:8px}
+.rest-stat{text-align:center}
+.rest-stat-val{font-size:16px;font-weight:700;color:#1A1A1A}
+.rest-stat-label{font-size:10px;color:#888}
+.pedido-card{background:#fff;border-radius:14px;border:1px solid #eee;margin-bottom:10px;overflow:hidden}
+.pedido-head{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f5f5f5}
+.pedido-num{font-size:12px;font-weight:700;color:#FF4D00}
+.pedido-cliente{font-size:13px;font-weight:600;color:#1A1A1A;margin-top:2px}
+.pedido-hora{font-size:11px;color:#888}
+.tag{font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px}
+.tag-nuevo{background:#FFF0E5;color:#FF4D00}
+.tag-camino{background:#E3F2FD;color:#1565C0}
+.tag-ok{background:#E8F5E9;color:#2D6A2D}
+.pedido-body{padding:10px 14px;font-size:12px;color:#555;border-bottom:1px solid #f5f5f5}
+.pedido-footer{padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.pedido-total{font-size:14px;font-weight:700;color:#1A1A1A}
+.pedido-rest{font-size:11px;color:#888;margin-top:2px}
+.cadete-card{background:#fff;border-radius:14px;border:1px solid #eee;margin-bottom:10px;padding:14px;display:flex;align-items:center;gap:12px}
+.cadete-avatar{width:46px;height:46px;border-radius:50%;background:#1A1A1A;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#FF4D00;flex-shrink:0}
+.cadete-info{flex:1}
+.cadete-nombre{font-size:14px;font-weight:600;color:#1A1A1A}
+.cadete-sub{font-size:11px;color:#888;margin-top:2px}
+.cadete-badge{font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px}
+.cadete-badge.activo{background:#E8F5E9;color:#2D6A2D}
+.cadete-badge.libre{background:#f5f5f5;color:#888}
+.user-card{background:#fff;border-radius:14px;border:1px solid #eee;margin-bottom:10px;padding:14px;display:flex;align-items:center;gap:12px}
+.user-avatar{width:42px;height:42px;border-radius:50%;background:#FF4D00;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.user-info{flex:1}
+.user-nombre{font-size:14px;font-weight:600;color:#1A1A1A}
+.user-email{font-size:11px;color:#888;margin-top:2px}
+.user-rol{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;background:#f5f5f5;color:#555}
+.btn-add{width:100%;padding:14px;background:#f5f5f5;color:#1A1A1A;border:1.5px dashed #ddd;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:flex-end;z-index:100}
+.modal{background:#fff;border-radius:24px 24px 0 0;padding:24px 20px;width:100%;max-height:80vh;overflow-y:auto}
+.modal-title{font-size:18px;font-weight:700;color:#1A1A1A;margin-bottom:20px}
+.modal select{width:100%;padding:14px;font-size:15px;border-radius:12px;border:1.5px solid #eee;background:#fafafa;color:#1A1A1A;margin-bottom:16px;outline:none}
+.pass-wrap{position:relative;margin-bottom:16px}
+.pass-wrap input{margin-bottom:0;padding-right:48px}
+.pass-ojo{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px;user-select:none}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<div id="screen-login">
+  <div class="login-hero">
+    <svg width="70" height="70" viewBox="0 0 60 60">
+      <rect width="60" height="60" rx="14" fill="#FF4D00"/>
+      <text x="30" y="38" text-anchor="middle" font-family="system-ui" font-weight="700" font-size="20" letter-spacing="-1" fill="white">ALL</text>
+    </svg>
+    <div class="login-title">Panel Admin</div>
+    <div class="login-sub">Acceso exclusivo para administradores</div>
+  </div>
+  <div class="login-body">
+    <div id="error-msg" class="error-msg"></div>
+    <div class="field-label">Email</div>
+    <input type="email" placeholder="admin@all.com" class="input" id="login-email"/>
+    <div class="field-label">Contraseña</div>
+    <div class="pass-wrap">
+      <input type="password" placeholder="••••••••" class="input" id="login-pass"/>
+      <span class="pass-ojo" id="ojo-login" onclick="togglePass('login-pass','ojo-login')">👁</span>
+    </div>
+    <button class="btn-main" id="btn-ingresar" onclick="ingresar()">Ingresar al panel →</button>
+  </div>
+</div>
+
+<div id="screen-panel">
+  <div class="topbar">
+    <div>
+      <div class="topbar-logo">ALL <span>Admin</span></div>
+      <div class="topbar-sub" id="user-email-display">Panel de administración</div>
+    </div>
+    <div class="topbar-right">
+      <button style="background:rgba(255,255,255,0.1);border:none;color:#fff;padding:8px 14px;border-radius:20px;font-size:12px;cursor:pointer" onclick="cerrarSesion()">Salir</button>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('dashboard',this)">Dashboard</button>
+    <button class="nav-btn" onclick="switchTab('restaurantes',this)">Restaurantes</button>
+    <button class="nav-btn" onclick="switchTab('pedidos',this)">Pedidos</button>
+    <button class="nav-btn" onclick="switchTab('cadetes',this)">Cadetes</button>
+    <button class="nav-btn" onclick="switchTab('usuarios',this)">Usuarios</button>
+  </div>
+
+  <div id="tab-dashboard" class="content">
+    <div class="stats-grid">
+      <div class="stat-card highlight"><div class="stat-icon">📦</div><div class="stat-val">8</div><div class="stat-label">Pedidos hoy</div></div>
+      <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-val">$142k</div><div class="stat-label">Ingresos hoy</div></div>
+      <div class="stat-card"><div class="stat-icon">🍽</div><div class="stat-val">3</div><div class="stat-label">Restaurantes</div></div>
+      <div class="stat-card"><div class="stat-icon">🏍</div><div class="stat-val">2</div><div class="stat-label">Cadetes activos</div></div>
+    </div>
+    <div class="section-title">Pedidos en curso</div>
+    <div class="pedido-card">
+      <div class="pedido-head"><div><div style="display:flex;align-items:center;gap:6px"><span class="pedido-num">#1047</span><span class="tag tag-nuevo">NUEVO</span></div><div class="pedido-cliente">Martín Rodríguez</div></div><div class="pedido-hora">18:52</div></div>
+      <div class="pedido-body">2× Pizza de mariscos · 1× Sándwich de lomo</div>
+      <div class="pedido-footer"><div><div class="pedido-total">$12.400</div><div class="pedido-rest">🦞 El Bodegón NKT</div></div><span class="tag tag-nuevo">Sin cadete</span></div>
+    </div>
+  </div>
+
+  <div id="tab-restaurantes" class="content hidden">
+    <div class="section-title">Mis restaurantes</div>
+    <div class="rest-card">
+      <div class="rest-head"><div class="rest-emoji">🦞</div><div class="rest-info"><div class="rest-nombre">El Bodegón NKT</div><div class="rest-cat">Mariscos · Pizzas · Sándwiches</div></div><span class="rest-badge abierto">Abierto</span></div>
+      <div class="rest-stats"><div class="rest-stat"><div class="rest-stat-val">12</div><div class="rest-stat-label">Pedidos</div></div><div class="rest-stat"><div class="rest-stat-val">$48k</div><div class="rest-stat-label">Ingresos</div></div><div class="rest-stat"><div class="rest-stat-val">8</div><div class="rest-stat-label">Productos</div></div></div>
+    </div>
+    <div class="rest-card">
+      <div class="rest-head"><div class="rest-emoji">🍕</div><div class="rest-info"><div class="rest-nombre">Colantonio's</div><div class="rest-cat">Pizza napolitana · Empanadas</div></div><span class="rest-badge abierto">Abierto</span></div>
+      <div class="rest-stats"><div class="rest-stat"><div class="rest-stat-val">8</div><div class="rest-stat-label">Pedidos</div></div><div class="rest-stat"><div class="rest-stat-val">$32k</div><div class="rest-stat-label">Ingresos</div></div><div class="rest-stat"><div class="rest-stat-val">6</div><div class="rest-stat-label">Productos</div></div></div>
+    </div>
+    <div class="rest-card">
+      <div class="rest-head"><div class="rest-emoji">🍣</div><div class="rest-info"><div class="rest-nombre">Kusama Sushi</div><div class="rest-cat">Sushi · Mariscos</div></div><span class="rest-badge cerrado">Cerrado</span></div>
+      <div class="rest-stats"><div class="rest-stat"><div class="rest-stat-val">5</div><div class="rest-stat-label">Pedidos</div></div><div class="rest-stat"><div class="rest-stat-val">$62k</div><div class="rest-stat-label">Ingresos</div></div><div class="rest-stat"><div class="rest-stat-val">12</div><div class="rest-stat-label">Productos</div></div></div>
+    </div>
+    <button class="btn-add">+ Agregar restaurante</button>
+  </div>
+
+  <div id="tab-pedidos" class="content hidden">
+    <div class="section-title">Todos los pedidos de hoy</div>
+    <div class="pedido-card">
+      <div class="pedido-head"><div><div style="display:flex;align-items:center;gap:6px"><span class="pedido-num">#1047</span><span class="tag tag-nuevo">NUEVO</span></div><div class="pedido-cliente">Martín Rodríguez</div></div><div class="pedido-hora">18:52</div></div>
+      <div class="pedido-body">2× Pizza de mariscos · 1× Sándwich de lomo</div>
+      <div class="pedido-footer"><div><div class="pedido-total">$12.400</div><div class="pedido-rest">🦞 Bodegón · 📍 San Martín 542</div></div></div>
+    </div>
+  </div>
+
+  <div id="tab-cadetes" class="content hidden">
+    <div class="section-title">Cadetes registrados</div>
+    <div class="cadete-card"><div class="cadete-avatar">MG</div><div class="cadete-info"><div class="cadete-nombre">Marcos González</div><div class="cadete-sub">🏍 Moto · En camino</div></div><span class="cadete-badge activo">Activo</span></div>
+    <div class="cadete-card"><div class="cadete-avatar">LP</div><div class="cadete-info"><div class="cadete-nombre">Laura Peralta</div><div class="cadete-sub">🚲 Bici · Disponible</div></div><span class="cadete-badge libre">Libre</span></div>
+    <button class="btn-add" onclick="mostrarModalCadete()">+ Agregar cadete</button>
+  </div>
+
+  <div id="tab-usuarios" class="content hidden">
+    <div class="section-title">Usuarios del sistema</div>
+    <div class="user-card"><div class="user-avatar">JP</div><div class="user-info"><div class="user-nombre">Administrador</div><div class="user-email">admin@all.com</div></div><span class="user-rol">Admin</span></div>
+    <div class="user-card"><div class="user-avatar" style="background:#2D6A2D">NB</div><div class="user-info"><div class="user-nombre">Encargado Bodegón</div><div class="user-email">bodegon@all.com</div></div><span class="user-rol">Encargado</span></div>
+    <div class="user-card"><div class="user-avatar" style="background:#2D6A2D">CO</div><div class="user-info"><div class="user-nombre">Encargado Colantonio's</div><div class="user-email">colantonio@all.com</div></div><span class="user-rol">Encargado</span></div>
+    <div class="user-card"><div class="user-avatar" style="background:#2D6A2D">KS</div><div class="user-info"><div class="user-nombre">Encargado Kusama</div><div class="user-email">kusama@all.com</div></div><span class="user-rol">Encargado</span></div>
+    <button class="btn-add" onclick="mostrarModalUsuario()">+ Agregar usuario</button>
+  </div>
+</div>
+
+<div id="modal-usuario" class="modal-bg hidden" onclick="cerrarModal('modal-usuario')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Nuevo usuario</div>
+    <div class="field-label">Nombre completo</div><input type="text" id="new-nombre" placeholder="Ej: Juan Pérez" class="input"/>
+    <div class="field-label">Email</div><input type="email" id="new-email" placeholder="usuario@all.com" class="input"/>
+    <div class="field-label">Contraseña</div>
+    <div class="pass-wrap"><input type="password" id="new-pass" placeholder="••••••••" class="input"/><span class="pass-ojo" id="ojo-new" onclick="togglePass('new-pass','ojo-new')">👁</span></div>
+    <div class="field-label">Rol</div>
+    <select id="new-rol"><option value="encargado">Encargado de restaurante</option><option value="cadete">Cadete</option><option value="admin">Admin</option></select>
+    <div class="field-label">Restaurante</div>
+    <select id="new-rest"><option>El Bodegón NKT</option><option>Colantonio's</option><option>Kusama Sushi</option></select>
+    <div id="msg-usuario" style="font-size:12px;margin:8px 0;display:none"></div>
+    <button class="btn-main btn-naranja" style="margin-top:8px" onclick="crearUsuario()">Crear usuario</button>
+    <button class="btn-add" style="margin-top:8px" onclick="cerrarModal('modal-usuario')">Cancelar</button>
+  </div>
+</div>
+
+<div id="modal-cadete" class="modal-bg hidden" onclick="cerrarModal('modal-cadete')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Nuevo cadete</div>
+    <div class="field-label">Nombre completo</div><input type="text" id="cad-nombre" placeholder="Ej: Carlos López" class="input"/>
+    <div class="field-label">Email</div><input type="email" id="cad-email" placeholder="cadete@all.com" class="input"/>
+    <div class="field-label">Contraseña</div>
+    <div class="pass-wrap"><input type="password" id="cad-pass" placeholder="••••••••" class="input"/><span class="pass-ojo" id="ojo-cad" onclick="togglePass('cad-pass','ojo-cad')">👁</span></div>
+    <div class="field-label">Vehículo</div>
+    <select id="cad-vehiculo"><option>Moto</option><option>Bicicleta</option><option>Auto</option></select>
+    <div id="msg-cadete" style="font-size:12px;margin:8px 0;display:none"></div>
+    <button class="btn-main btn-naranja" style="margin-top:8px" onclick="crearCadete()">Agregar cadete</button>
+    <button class="btn-add" style="margin-top:8px" onclick="cerrarModal('modal-cadete')">Cancelar</button>
+  </div>
+</div>
+
+<script>
+const { createClient } = supabase
+const sb = createClient(
+  'https://quqtceabwkmmruiqwlg.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1cXRjZWFid2t3bW1ydWlxd2xnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3ODUzNzQsImV4cCI6MjA5NDM2MTM3NH0.Ch-Zl4TZT7nzDpbYZebZpsrP52mfrTIC76Y5cuxAvkg'
+)
+
+sb.auth.getSession().then(function(result){
+  if(result.data.session && result.data.session.user.email === 'admin@all.com'){
+    mostrarPanel(result.data.session.user.email)
+  }
+})
+
+async function ingresar(){
+  var email = document.getElementById('login-email').value.trim()
+  var pass = document.getElementById('login-pass').value
+  var btn = document.getElementById('btn-ingresar')
+  var err = document.getElementById('error-msg')
+  if(!email || !pass){ err.style.display='block'; err.textContent='Completá email y contraseña'; return }
+  btn.textContent = 'Ingresando...'
+  err.style.display = 'none'
+  var result = await sb.auth.signInWithPassword({ email: email, password: pass })
+  if(result.error){
+    err.style.display = 'block'
+    err.textContent = 'Email o contraseña incorrectos: ' + result.error.message
+    btn.textContent = 'Ingresar al panel →'
+    return
+  }
+  if(result.data.user.email !== 'admin@all.com'){
+    err.style.display = 'block'
+    err.textContent = 'No tenés permisos de administrador'
+    btn.textContent = 'Ingresar al panel →'
+    await sb.auth.signOut()
+    return
+  }
+  mostrarPanel(result.data.user.email)
+}
+
+function mostrarPanel(email){
+  document.getElementById('screen-login').style.display = 'none'
+  document.getElementById('screen-panel').style.display = 'flex'
+  document.getElementById('user-email-display').textContent = email
+}
+
+async function cerrarSesion(){
+  await sb.auth.signOut()
+  document.getElementById('screen-panel').style.display = 'none'
+  document.getElementById('screen-login').style.display = 'flex'
+  document.getElementById('btn-ingresar').textContent = 'Ingresar al panel →'
+}
+
+function togglePass(inputId, ojoId){
+  var input = document.getElementById(inputId)
+  var ojo = document.getElementById(ojoId)
+  if(input.type === 'password'){ input.type = 'text'; ojo.textContent = '🙈' }
+  else { input.type = 'password'; ojo.textContent = '👁' }
+}
+
+function switchTab(tab, el){
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active')})
+  el.classList.add('active')
+  var tabs = ['dashboard','restaurantes','pedidos','cadetes','usuarios']
+  tabs.forEach(function(t){
+    var panel = document.getElementById('tab-'+t)
+    if(t === tab){ panel.classList.remove('hidden') }
+    else { panel.classList.add('hidden') }
+  })
+}
+
+async function crearUsuario(){
+  var email = document.getElementById('new-email').value.trim()
+  var pass = document.getElementById('new-pass').value
+  var msg = document.getElementById('msg-usuario')
+  if(!email || !pass){ msg.style.display='block'; msg.style.color='#E24B4A'; msg.textContent='Completá todos los campos'; return }
+  msg.style.display='block'; msg.style.color='#888'; msg.textContent='Creando...'
+  var result = await sb.auth.signUp({ email: email, password: pass })
+  if(result.error){ msg.style.color='#E24B4A'; msg.textContent='Error: '+result.error.message; return }
+  msg.style.color='#2D6A2D'; msg.textContent='✓ Usuario creado correctamente'
+}
+
+async function crearCadete(){
+  var email = document.getElementById('cad-email').value.trim()
+  var pass = document.getElementById('cad-pass').value
+  var msg = document.getElementById('msg-cadete')
+  if(!email || !pass){ msg.style.display='block'; msg.style.color='#E24B4A'; msg.textContent='Completá todos los campos'; return }
+  msg.style.display='block'; msg.style.color='#888'; msg.textContent='Creando...'
+  var result = await sb.auth.signUp({ email: email, password: pass })
+  if(result.error){ msg.style.color='#E24B4A'; msg.textContent='Error: '+result.error.message; return }
+  msg.style.color='#2D6A2D'; msg.textContent='✓ Cadete agregado correctamente'
+}
+
+function mostrarModalUsuario(){ document.getElementById('modal-usuario').classList.remove('hidden') }
+function mostrarModalCadete(){ document.getElementById('modal-cadete').classList.remove('hidden') }
+function cerrarModal(id){ document.getElementById(id).classList.add('hidden') }
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js') })
+}
+</script>
+</body>
+</html>
